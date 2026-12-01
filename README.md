@@ -10,7 +10,7 @@
 
 | Nom | Prénom | Compte GitHub |
 |-----|--------|---------------|
-| [Nom] | [Prénom] | [@compte] |
+| POUPLIER | Eliot | eliotpp1 |
 
 ## Présentation
 
@@ -34,16 +34,16 @@
 
 | Écran | Rôle | Fichier |
 |-------|------|---------|
-| [Accueil] | [Ce que l'utilisateur y fait] | `lib/screens/[fichier].dart` |
-| [Liste] | [...] | `lib/screens/[fichier].dart` |
-| [Détail] | [...] | `lib/screens/[fichier].dart` |
-| [...] | [...] | `lib/screens/[fichier].dart` |
+| Recherche | Rechercher un produit par son nom ou son code-barres | `lib/screens/search_screen.dart` |
+| Favoris | Lister les produits ajoutés en favori | `lib/screens/favorites_screen.dart` |
+| Détail | Afficher le détail d'un produit (Nutri-Score, kcal, ingrédients) | `lib/screens/product_detail_screen.dart` |
+| Mon journal | Suivre les produits mangés dans la journée et le total de kcal | `lib/screens/journal_screen.dart` |
 
 ## API utilisée
 
-- **Nom :** [Nom de l'API]
-- **Documentation :** [URL]
-- **Clé nécessaire :** [Oui / Non. Si oui, expliquer comment la fournir sans la commiter.]
+- **Nom :** openfoodfacts api
+- **Documentation :** https://openfoodfacts.github.io/openfoodfacts-server/api/ref-v3/
+- **Clé nécessaire :** Non. L'API Open Food Facts est publique et gratuite en lecture. Elle demande seulement un en-tête `User-Agent` qui identifie l'application (`FoodApp/1.0`).
 
 | Méthode | Endpoint | Utilisé dans |
 |---------|----------|--------------|
