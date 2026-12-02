@@ -1,4 +1,5 @@
 import 'package:food_app/models/product.dart';
+import 'package:food_app/screens/detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProductCard extends StatelessWidget {
@@ -29,11 +30,14 @@ class ProductCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          product.formattedDescription,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProductDetailScreen(product: product),
+            ),
+          );
+        },
       ),
     );
   }
