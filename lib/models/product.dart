@@ -5,6 +5,9 @@ class Product {
   final String? imageUrl;
   final String? nutriscore;
   final double? kcal100g;
+  final double? proteins100g;
+  final double? carbs100g;
+  final double? fat100g;
   final String? ingredients;
 
   const Product({
@@ -14,8 +17,15 @@ class Product {
     this.imageUrl,
     this.nutriscore,
     this.kcal100g,
+    this.proteins100g,
+    this.carbs100g,
+    this.fat100g,
     this.ingredients,
   });
+
+  /// Vrai si les trois macros sont renseignées par Open Food Facts.
+  bool get hasMacros =>
+      proteins100g != null && carbs100g != null && fat100g != null;
 
   String get formattedTitle =>
       '${name ?? 'Produit sans nom'} by ${brands ?? 'marque inconnue'}';
@@ -31,6 +41,12 @@ class Product {
     }
     if (kcal100g != null) {
       parts.add('${kcal100g!.round()} kcal / 100 g');
+    }
+    if (hasMacros) {
+      parts.add(
+        'Pour 100 g : protéines ${_g(proteins100g!)}, '
+        'glucides ${_g(carbs100g!)}, lipides ${_g(fat100g!)}',
+      );
     }
     if (ingredients != null && ingredients!.isNotEmpty) {
       parts.add('Ingrédients : $ingredients');
@@ -52,21 +68,16 @@ class Product {
       imageUrl: json['image_front_small_url'] as String?,
       nutriscore: validGrades.contains(grade) ? grade : null,
       kcal100g: (nutriments?['energy-kcal_100g'] as num?)?.toDouble(),
+      proteins100g: (nutriments?['proteins_100g'] as num?)?.toDouble(),
+      carbs100g: (nutriments?['carbohydrates_100g'] as num?)?.toDouble(),
+      fat100g: (nutriments?['fat_100g'] as num?)?.toDouble(),
       ingredients:
           (json['ingredients_text_fr'] as String?) ??
           (json['ingredients_text'] as String?),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'code': code,
-    'product_name': name,
-    'brands': brands,
-    'image_front_small_url': imageUrl,
-    'nutriscore_grade': nutriscore,
-    'nutriments': {'energy-kcal_100g': kcal100g},
-    'ingredients_text': ingredients,
-  };
+  static String _g(double value) => '${value.toStringAsFixed(1)} g';
 
   String _nutriscoreLabel() {
     switch (nutriscore!.toLowerCase()) {

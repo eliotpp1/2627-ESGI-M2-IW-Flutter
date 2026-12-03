@@ -1,10 +1,13 @@
 import 'package:food_app/models/consumption_entry.dart';
 import 'package:food_app/models/product.dart';
+import 'package:food_app/providers/liked_provider.dart';
 import 'package:food_app/screens/history_screen.dart';
 import 'package:food_app/services/consumption_storage.dart';
 import 'package:food_app/widgets/barcode_input.dart';
+import 'package:food_app/widgets/macros_row.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class DailyConsumeScreen extends StatefulWidget {
   const DailyConsumeScreen({super.key});
@@ -32,6 +35,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
 
   double get _totalCalories =>
       _todayEntries.fold(0, (sum, entry) => sum + entry.calories);
+
+  Macros get _totalMacros => Macros.sum(_todayEntries);
 
   @override
   void initState() {
@@ -63,23 +68,72 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     setState(() => _quantity = double.tryParse(text.replaceAll(',', '.')));
   }
 
-  void _addToDay() {
+  Future<void> _addToDay() async {
     final product = _product;
     final quantity = _quantity;
     if (product == null || quantity == null || quantity <= 0) return;
 
+    // On enregistre d'abord en base pour récupérer l'id de la ligne,
+    // nécessaire pour pouvoir la supprimer ensuite.
+    final entry = await _storage.insert(
+      ConsumptionEntry.fromProduct(product, quantity),
+    );
+    if (!mounted) return;
+
     setState(() {
-      _entries.add(ConsumptionEntry.fromProduct(product, quantity));
+      _entries.add(entry);
       _product = null;
       _quantity = null;
       _quantityController.clear();
     });
-    _storage.save(_entries);
   }
 
   void _removeEntry(ConsumptionEntry entry) {
     setState(() => _entries.remove(entry));
-    _storage.save(_entries);
+    _storage.delete(entry);
+  }
+
+  Future<void> _pickFromLikes() async {
+    final products = context.read<LikedModel>().items;
+
+    final product = await showModalBottomSheet<Product>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'Mes likes',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: [
+                    for (final product in products)
+                      ProductCard(
+                        product: product,
+                        onTap: () => Navigator.pop(context, product),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (product != null) _onProductFound(product);
   }
 
   void _openHistory() {
@@ -94,6 +148,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     final product = _product;
     final quantity = _quantity;
     final canAdd = quantity != null && quantity > 0;
+    // watch : le bouton s'active dès qu'un produit est liké
+    final hasLikes = context.watch<LikedModel>().count > 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -120,6 +176,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                     '${_totalCalories.round()} kcal',
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
+                  const SizedBox(height: 12),
+                  MacrosRow(macros: _totalMacros),
                 ],
               ),
             ),
@@ -128,6 +186,16 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
 
           // --- Ajouter un produit ---
           BarcodeInput(onProductFound: _onProductFound),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: hasLikes ? _pickFromLikes : null,
+            icon: const Icon(Icons.thumb_up),
+            label: Text(
+              hasLikes
+                  ? 'Choisir parmi mes likes'
+                  : 'Aucun produit liké pour le moment',
+            ),
+          ),
           if (product != null) ...[
             const SizedBox(height: 24),
             ProductCard(product: product),
@@ -156,6 +224,16 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
+              if (quantity != null) ...[
+                const SizedBox(height: 8),
+                if (product.hasMacros)
+                  MacrosRow(macros: Macros.fromProduct(product, quantity))
+                else
+                  const Text(
+                    'Macros non renseignées pour ce produit.',
+                    textAlign: TextAlign.center,
+                  ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: canAdd ? _addToDay : null,
@@ -183,7 +261,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  '${entry.grams.round()} g · ${entry.calories.round()} kcal',
+                  '${entry.grams.round()} g · ${entry.calories.round()} kcal\n'
+                  '${entry.macros.shortText}',
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),

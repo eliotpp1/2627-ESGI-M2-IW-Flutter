@@ -11,24 +11,32 @@ class ProductListScreen extends StatefulWidget {
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
+  final _service = ProductService();
   late Future<List<Product>> _future;
   int? _productCount;
 
   @override
   void initState() {
     super.initState();
-    _future = ProductService().fetchProducts();
+    _load('');
+  }
 
-    // Quand les produits sont arrivés, on met à jour le nombre dans le titre
-    _future.then(
-      (products) {
-        if (mounted) {
-          setState(() => _productCount = products.length);
-        }
-      },
-      // En cas d'erreur, c'est le FutureBuilder qui l'affiche : rien à faire ici
-      onError: (_) {},
-    );
+  void _load(String query) {
+    final trimmed = query.trim();
+    final future = trimmed.isEmpty
+        ? _service.fetchProducts()
+        : _service.searchProducts(trimmed);
+
+    setState(() {
+      _future = future;
+      _productCount = null;
+    });
+
+    future.then((products) {
+      if (mounted && _future == future) {
+        setState(() => _productCount = products.length);
+      }
+    }, onError: (_) {});
   }
 
   @override
@@ -41,7 +49,28 @@ class _ProductListScreenState extends State<ProductListScreen> {
               : 'Magasin ($_productCount produits)',
         ),
       ),
-      body: FutureBuilder<List<Product>>(future: _future, builder: _buildBody),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Rechercher un produit par nom',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.search,
+              onSubmitted: _load,
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<Product>>(
+              future: _future,
+              builder: _buildBody,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -57,6 +86,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
 
     final products = snapshot.data!;
+    if (products.isEmpty) {
+      return const Center(child: Text('Aucun produit trouvé'));
+    }
     return ListView.builder(
       itemCount: products.length,
       itemBuilder: (context, index) {

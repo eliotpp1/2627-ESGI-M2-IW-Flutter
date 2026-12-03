@@ -24,7 +24,10 @@ class HistoryScreen extends StatelessWidget {
                 for (final day in days)
                   ExpansionTile(
                     title: Text(_formatDay(day)),
-                    subtitle: Text('${_total(byDay[day]!).round()} kcal'),
+                    subtitle: Text(
+                      '${_total(byDay[day]!).round()} kcal · '
+                      '${Macros.sum(byDay[day]!).shortText}',
+                    ),
                     children: [
                       for (final entry in byDay[day]!)
                         ListTile(
@@ -35,7 +38,8 @@ class HistoryScreen extends StatelessWidget {
                           ),
                           subtitle: Text(
                             '${entry.grams.round()} g · '
-                            '${entry.calories.round()} kcal',
+                            '${entry.calories.round()} kcal\n'
+                            '${entry.macros.shortText}',
                           ),
                         ),
                     ],

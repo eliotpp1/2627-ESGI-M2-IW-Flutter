@@ -3,9 +3,12 @@ import 'package:food_app/screens/detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product});
+  const ProductCard({super.key, required this.product, this.onTap});
 
   final Product product;
+
+  /// Action au clic. Par défaut, ouvre l'écran détail du produit.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -30,14 +33,16 @@ class ProductCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ProductDetailScreen(product: product),
-            ),
-          );
-        },
+        onTap:
+            onTap ??
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProductDetailScreen(product: product),
+                ),
+              );
+            },
       ),
     );
   }

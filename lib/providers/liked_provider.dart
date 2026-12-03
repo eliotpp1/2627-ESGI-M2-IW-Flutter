@@ -7,7 +7,7 @@ class LikedModel extends ChangeNotifier {
     _load();
   }
 
-  final _storage = ProductStorage();
+  final _storage = LikedStorage();
 
   Future<void> _load() async {
     final products = await _storage.load();
@@ -28,13 +28,13 @@ class LikedModel extends ChangeNotifier {
   void add(Product product) {
     if (isLiked(product)) return;
     _items[product.code] = product;
-    _storage.save(items);
+    _storage.insert(product);
     notifyListeners();
   }
 
   void remove(Product product) {
     if (_items.remove(product.code) != null) {
-      _storage.save(items);
+      _storage.delete(product);
       notifyListeners();
     }
   }

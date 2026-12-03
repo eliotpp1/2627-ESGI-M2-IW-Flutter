@@ -1,0 +1,47 @@
+{
+  "brand": "Mordu",
+  "tagline": "Scanne, comprends, croque.",
+  "brief": "Une app pour comprendre ce qu'on mange : scanner un produit, lire son Nutri-Score, garder ses favoris et compter ses calories. Elle doit donner envie, rester claire et honnête, loin du vert « santé » de la catégorie.",
+  "adjectives": [
+    "gourmand",
+    "joyeux",
+    "clair",
+    "honnête"
+  ],
+  "criteria": "Réussi si : reconnaissable à 16 px, fonctionne en une couleur, se distingue des apps de nutrition vertes, et le symbole raconte le nom.",
+  "industry": "consumer-app",
+  "nav": [
+    "Scanner",
+    "Mes likes",
+    "Calories"
+  ],
+  "brand_color": "#D9402A",
+  "greyscale": false,
+  "designer": "Mordu",
+  "concepts": [
+    {
+      "name": "Le o croqué",
+      "symbol": "mordu-symbol.svg",
+      "lockup": "mordu-horizontal.svg",
+      "idea": "Le o de mordu porte la trace d'une bouchée.",
+      "rationale": [
+        "Le symbole est une lettre du nom : il suffit seul comme icône d'app",
+        "Une bouchée en trois dents, gourmande sans pomme ni feuille",
+        "Coupe petite taille dédiée : lisible à 16 px",
+        "Rouge tomate : appétissant et distinct du vert de la catégorie"
+      ],
+      "lockup_on_dark": "mordu-horizontal-reversed.svg",
+      "symbol_on_tile": "icons/mordu-symbol-white.svg",
+      "tile_color": "#D9402A"
+    }
+  ],
+  "recommendation": "Le o croqué, en rouge tomate #D9402A avec un texte encre #241A16.",
+  "next_steps": [
+    "Brancher les icônes dans l'app (Android, iOS, web)",
+    "Aligner la couleur du thème Flutter sur le rouge tomate",
+    "Recherche d'antériorité sur le nom et le logo"
+  ],
+  "final": true,
+  "deck_title": "identité finale",
+  "label": "Logo final"
+}

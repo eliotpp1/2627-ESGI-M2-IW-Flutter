@@ -1,33 +1,31 @@
-import 'dart:convert';
-
 import 'package:food_app/models/consumption_entry.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:food_app/services/app_database.dart';
 
-/// Sauvegarde l'historique de consommation sur l'appareil.
-/// Toute la liste est stockée sous forme de texte JSON, sous une seule clé.
+/// Sauvegarde l'historique de consommation dans la table `consumption_entries`.
 class ConsumptionStorage {
-  static const _key = 'consumption_entries';
+  static const _table = 'consumption_entries';
 
   Future<List<ConsumptionEntry>> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final text = prefs.getString(_key);
-      if (text == null) return [];
-
-      final list = jsonDecode(text) as List<dynamic>;
-      return list
-          .map(
-            (item) => ConsumptionEntry.fromJson(item as Map<String, dynamic>),
-          )
-          .toList();
+      final db = await AppDatabase.instance.database;
+      final rows = await db.query(_table, orderBy: 'date');
+      return rows.map(ConsumptionEntry.fromRow).toList();
     } catch (e) {
       return [];
     }
   }
 
-  Future<void> save(List<ConsumptionEntry> entries) async {
-    final prefs = await SharedPreferences.getInstance();
-    final text = jsonEncode(entries.map((entry) => entry.toJson()).toList());
-    await prefs.setString(_key, text);
+  /// Ajoute l'entrée et la renvoie avec l'`id` donné par la base.
+  Future<ConsumptionEntry> insert(ConsumptionEntry entry) async {
+    final db = await AppDatabase.instance.database;
+    final id = await db.insert(_table, entry.toRow());
+    return entry.withId(id);
+  }
+
+  Future<void> delete(ConsumptionEntry entry) async {
+    final id = entry.id;
+    if (id == null) return;
+    final db = await AppDatabase.instance.database;
+    await db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }
 }
